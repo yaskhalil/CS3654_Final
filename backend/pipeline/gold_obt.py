@@ -4,7 +4,6 @@ models. We will drop any columns that will be encoded and create a
 target called is_delayed.
 """
 # python3 -m backend.pipeline.gold_obt
-import numpy as np
 import pandas as pd
 import os
 
@@ -12,8 +11,8 @@ from backend.logger import logger
 from backend.features.transform import encode_time, log_transform, encode_categoricals
 
 # Set variables
-SILVER_PATH = "data/silver/fights_clean.csv"
-OBT_PATH = "data/obt/fights_clean.csv"
+SILVER_PATH = "data/silver/flights_clean.csv"
+OBT_PATH = "data/gold/obt/flights_obt.csv"
 DELAY_THRESHOLD = 15  # use 15 min as that's the standard cutoff via FAA
 
 # Column dropping
@@ -32,6 +31,7 @@ def build_obt(df):
     df = encode_time(df)
     df = log_transform(df, cols=['distance'], signed_cols=[])  # signed cols used in normality and plots
     df, _ = encode_categoricals(df)
+    df = df.drop(columns = POST_TRAIN + DROP_COLS)
     logger.info(f"OBT shape: {df.shape}, model delay rate: {df['is_delayed'].mean():.2f}")
     return df
 
@@ -50,7 +50,7 @@ if __name__ == '__main__':
     logger.info(f"Silver uploaded for OBT")
     obt = build_obt(df_silver)
     check_obt(obt)
-    os.makedirs(OBT_PATH, exist_ok=True)
+    os.makedirs(os.path.dirname(OBT_PATH), exist_ok=True)
     obt.to_csv(OBT_PATH, index=False)
     logger.info(f"OBT saved to {OBT_PATH}")
 
