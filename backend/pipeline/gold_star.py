@@ -1,4 +1,8 @@
 # python3 -m backend.pipeline.gold_star
+"""
+This File will create the Star Schema for basic joins and simple
+questions. we build each node and ensure our fact table is clean.
+"""
 import os
 import pandas as pd
 from backend.logger import logger
@@ -12,22 +16,22 @@ FACT_COLS = ['id', 'carrier', 'tailnum', 'origin', 'dest', 'time_hour',
              'air_time', 'distance', 'flight']
 
 def build_dim_carrier(df):
-    """One row per carrier with its full airline name"""
+    # One row per carrier with its full airline name
     return df[['carrier', 'name']].drop_duplicates().sort_values('carrier').reset_index(drop = True)
 
 
 def build_dim_airport(df):
-    """One row per airport code"""
+    # One row per airport code
     codes = pd.concat([df['origin'], df['dest']]).drop_duplicates().sort_values()
     return pd.DataFrame({'airport_code': codes.values})
 
 
 def build_dim_aircraft(df):
-    """One row per aircraft"""
+    # One row per aircraft
     return df[['tailnum']].drop_duplicates().sort_values('tailnum').reset_index(drop = True)
 
 def build_dim_date(df):
-    """One row per scheduled departure hour"""
+    # One row per scheduled departure hour
     t = pd.Series(pd.to_datetime(df['time_hour']).unique()).sort_values()
     return pd.DataFrame({
         'time_hour': t.values,
@@ -42,13 +46,14 @@ def build_dim_date(df):
     })
 
 def build_fact_flights(df):
-    """One row per flight (id)"""
+    # One row per id
     fact = df[FACT_COLS].copy()
     fact['time_hour'] = pd.to_datetime(fact['time_hour'])
     return fact
 
 
 def build_star(df):
+    # Builds the table
     tables = {
         'dim_carrier': build_dim_carrier(df),
         'dim_airport': build_dim_airport(df),
@@ -79,6 +84,7 @@ def check_star(tables):
 
 
 def write_star(tables, out_dir = STAR_DIR):
+    # Create the file
     os.makedirs(out_dir, exist_ok = True)
     for name, table in tables.items():
         table.to_csv(os.path.join(out_dir, f"{name}.csv"), index = False)
