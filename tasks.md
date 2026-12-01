@@ -13,7 +13,7 @@
 - [x] make MLP catch more late planes (recall 18% → 62%)
 - [ ] save MLP results to files so dashboard show them
 - [x] make PCA
-- [ ] make DBSCAN group planes + find weird ones
+- [x] make DBSCAN group planes + find weird ones
 - [ ] make RFE
 - [ ] make KS line picture
 - [ ] fill run_pipeline.py so one command run all

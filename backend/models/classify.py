@@ -16,6 +16,9 @@ from backend.logger import logger
 
 OBT_PATH = "data/gold/obt/flights_obt.csv"
 MODEL_PATH = "models/mlp.joblib"
+MATRIX_PATH = "reports/mlp_confusion_matrix.csv"
+METRICS_PATH = "reports/mlp_metrics.csv"
+IMPORTANCE_PATH = "reports/mlp_importance.csv"
 SEED = 42
 THRESHOLD = 0.25  # best F1 from CV (0.5 default only catches 18% of delays)
 
@@ -35,8 +38,13 @@ if __name__ == "__main__":
                                                               random_state=SEED),
                               method="predict_proba")[:, 1]
     pred = (proba > THRESHOLD).astype(int)
-    logger.info(f"Confusion matrix:\n{confusion_matrix(y, pred)}")
-    logger.info(f"\n{classification_report(y, pred)}")
+    # Confusion matrix
+    matrix = pd.DataFrame(confusion_matrix(y, pred),
+                          index=['acc_on_time', 'acc_delayed'],
+                          columns=['pred_on_time', 'pred_delayed'])
+    # Metrics
+    metrics = pd.DataFrame(classification_report(y, pred, output_dict=True)).T
+    logger.info(f"Confusion Matrix:\n{matrix.round(3)}")
 
     # Final model for the dashboard + feature importance on held-out data
     X_train, X_test, y_train, y_test = train_test_split(X,
@@ -52,7 +60,11 @@ if __name__ == "__main__":
         scoring="f1",
         random_state=SEED)
 
-    logger.info(f"Top features:\n{pd.Series(imp.importances_mean, X.columns).nlargest(10)}")
+    importance = pd.Series(imp.importances_mean, index=X.columns).sort_values(ascending=False)
+    logger.info(f"Top features:\n{importance.head(10)}")
 
     os.makedirs("models", exist_ok=True)
     joblib.dump(model, MODEL_PATH)
+    matrix.to_csv(MATRIX_PATH)
+    metrics.to_csv(METRICS_PATH)
+    importance.to_csv(IMPORTANCE_PATH)
