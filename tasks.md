@@ -12,8 +12,8 @@
 - [x] make delay guess brain (MLP)
 - [x] make MLP catch more late planes (recall 18% → 62%)
 - [ ] save MLP results to files so dashboard show them
+- [x] make PCA
 - [ ] make DBSCAN group planes + find weird ones
-- [ ] make PCA
 - [ ] make RFE
 - [ ] make KS line picture
 - [ ] fill run_pipeline.py so one command run all
@@ -34,3 +34,5 @@
 - [ ] show MLP confusion matrix + top features
 - [ ] make Prediction tab (user type flight, MLP guess late or not)
 - [ ] make "How to Use" pop-up
+- [ ] Dockerize program
+- [ ] Deploy on GCP with public URL
