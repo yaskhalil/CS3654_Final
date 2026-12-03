@@ -11,10 +11,10 @@
 - [x] make before/after log pictures
 - [x] make delay guess brain (MLP)
 - [x] make MLP catch more late planes (recall 18% → 62%)
-- [ ] save MLP results to files so dashboard show them
+- [x] save MLP results to files so dashboard show them
 - [x] make PCA
 - [x] make DBSCAN group planes + find weird ones
-- [ ] make RFE
+- [x] make RFE
 - [ ] make KS line picture
 - [ ] fill run_pipeline.py so one command run all
 - [ ] write tests
