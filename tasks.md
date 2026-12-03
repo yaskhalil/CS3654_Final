@@ -17,7 +17,6 @@
 - [x] make RFE
 - [x] make KS line picture
 - [x] fill run_pipeline.py so one command run all
-- [ ] write tests
 - [ ] (maybe) Elastic Net
 - [ ] take venv out of git, fix .gitignore (`*.csv`)
 
