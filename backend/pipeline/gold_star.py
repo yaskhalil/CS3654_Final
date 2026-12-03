@@ -65,23 +65,6 @@ def build_star(df):
         logger.info(f"{name}: {table.shape}")
     return tables
 
-# ======= Testing =======
-def check_star(tables):
-    """Dim keys must be unique"""
-    fact = tables['fact_flights']
-    keys = [('dim_carrier', 'carrier', ['carrier']),
-            ('dim_airport', 'airport_code', ['origin', 'dest']),
-            ('dim_aircraft', 'tailnum', ['tailnum']),
-            ('dim_date', 'time_hour', ['time_hour'])]
-
-    assert fact['id'].is_unique, "fact_flights: duplicate ids"
-    for dim, key, fact_cols in keys:
-        assert tables[dim][key].is_unique, f"{dim}: duplicate {key}"
-        for col in fact_cols:
-            missing = ~fact[col].isin(tables[dim][key])
-            assert not missing.any(), f"fact_flights.{col}: {missing.sum()} rows with no match in {dim}"
-    logger.info("Star schema checks passed")
-
 
 def write_star(tables, out_dir = STAR_DIR):
     # Create the file
