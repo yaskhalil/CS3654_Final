@@ -15,8 +15,8 @@
 - [x] make PCA
 - [x] make DBSCAN group planes + find weird ones
 - [x] make RFE
-- [ ] make KS line picture
-- [ ] fill run_pipeline.py so one command run all
+- [x] make KS line picture
+- [x] fill run_pipeline.py so one command run all
 - [ ] write tests
 - [ ] (maybe) Elastic Net
 - [ ] take venv out of git, fix .gitignore (`*.csv`)

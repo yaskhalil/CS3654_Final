@@ -21,9 +21,12 @@ FIG_PATH = "backend/stats/figures/normality_qq_slide.png"
 COLS = SIGNED_LOG_COLS + LOG_COLS     # dep_delay, arr_delay, distance, air_time
 COLOR = "#E4572E"
 
+# Adding KS graph
+KS_FIG_PATH = "backend/stats/figures/normality_ks_slide.png"
+
 
 def check_column(x):
-    """Skew, kurtosis, KS, D'Agostino and Q-Q r for one column."""
+    # Skew, kurtosis, KS, D'Agostino and Q-Q r for one column
     x = x.dropna()
     z = (x - x.mean()) / x.std()                          # KS compares against N(0, 1)
     ks_D, ks_p = stats.kstest(z, "norm")
@@ -41,7 +44,7 @@ def run_normality(df, stage, cols=COLS):
 
 
 def plot_qq(df, cols, titles, path):
-    """Side-by-side Q-Q plots; points on the line = normal."""
+    # Side-by-side Q-Q plots; points on the line = normal
     fig, axes = plt.subplots(1, len(cols), figsize = (10, 5))
     for ax, col, title in zip(axes, cols, titles):
         (theory, observed), (slope, intercept, r) = stats.probplot(df[col].dropna(), dist = "norm")
@@ -59,6 +62,30 @@ def plot_qq(df, cols, titles, path):
     plt.close(fig)
     logger.info(f"Saved {path}")
 
+# KS
+def plot_ks(df, cols, path):
+    # Observed vs normal csf with D = biggest vertical gap
+    fig, axes = plt.subplots(1, len(cols), figsize=(10, 5))
+    for ax, col in zip(axes, cols):
+        # standardize and sort
+        z = np.sort(stats.zscore(df[col].dropna()))
+        observed = np.arange(1, len(z) + 1) / len(z)
+        normal = stats.norm.cdf(z)
+
+        # result of KS
+        D = np.abs(observed - normal).max()
+
+        ax.plot(z, observed, color=COLOR, label="Observed")
+        ax.plot(z, normal, "k--", label="Normal")
+        ax.set_title(f"{col}: KS D = {D:.3f}", loc="left", fontweight="bold")
+        ax.set_xlabel("Standardized value")
+        ax.set_ylabel("Share of flights at or below")
+        ax.legend()
+    fig.tight_layout()
+    fig.savefig(path, dpi=200)
+    plt.close(fig)
+    logger.info(f"Saved {path}")
+
 
 if __name__ == "__main__":
     df = pd.read_csv(SILVER_PATH)
@@ -71,4 +98,5 @@ if __name__ == "__main__":
     logger.info(f"Saved {RESULTS_PATH}")
 
     plot_qq(df_log, ["air_time", "arr_delay"], ["much closer to normal", "two humps"], FIG_PATH)
+    plot_ks(df_log, ["air_time", "arr_delay"], KS_FIG_PATH)
     print(results.round(3).to_string(index=False))
