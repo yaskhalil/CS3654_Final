@@ -1,0 +1,12 @@
+body { margin: 8px; font-family: Arial, sans-serif; }
+.dashboard-shell { max-width: 1200px; margin: auto; }
+.filter-panel { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.filter-field label { display: block; }
+.kpi-row, .two-columns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.kpi-row { grid-template-columns: repeat(3, 1fr); }
+.dashboard-tabs { margin-top: 12px; }
+.content-row { margin-top: 8px; }
+.qq-image { max-width: 100%; height: auto; }
+@media (max-width: 750px) {
+  .filter-panel, .kpi-row, .two-columns { grid-template-columns: 1fr; }
+}

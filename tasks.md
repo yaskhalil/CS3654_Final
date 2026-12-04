@@ -25,13 +25,14 @@
 - [x] make dashboard with tabs
 - [x] make carrier, origin, delay filters
 - [x] make delay histogram + carrier bar chart
-- [ ] use silver data, not bronze
-- [ ] add origin + dest bar charts
-- [ ] add box plots + scatter plots
-- [ ] show normality results + Q-Q pictures
-- [ ] show PCA + DBSCAN pictures
-- [ ] show MLP confusion matrix + top features
-- [ ] make Prediction tab (user type flight, MLP guess late or not)
-- [ ] make "How to Use" pop-up
+- [x] use silver data, not bronze
+- [x] add origin + dest bar charts
+- [x] add box plots + scatter plots
+- [x] show normality results + Q-Q pictures
+- [x] show PCA + DBSCAN pictures
+- [x] show MLP confusion matrix + top features
+- [x] make Prediction tab (user type flight, MLP guess late or not)
+- [x] make "How to Use" pop-up
+- [x] test, debug, and style the frontend
 - [ ] Dockerize program
 - [ ] Deploy on GCP with public URL
