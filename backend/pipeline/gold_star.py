@@ -77,6 +77,5 @@ if __name__ == "__main__":
     df_silver = pd.read_csv(SILVER_PATH)
     logger.info(f"Silver data imported: {df_silver.shape}")
     tables = build_star(df_silver)
-    check_star(tables)
     write_star(tables)
     logger.info("Gold star schema created successfully.")

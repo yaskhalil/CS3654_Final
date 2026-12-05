@@ -10,3 +10,4 @@ body { margin: 8px; font-family: Arial, sans-serif; }
 @media (max-width: 750px) {
   .filter-panel, .kpi-row, .two-columns { grid-template-columns: 1fr; }
 }
+.observation { font-style: italic; color: #555; margin-top: 8px; }

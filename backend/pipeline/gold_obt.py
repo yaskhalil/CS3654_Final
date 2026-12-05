@@ -19,7 +19,16 @@ DELAY_THRESHOLD = 15  # use 15 min as that's the standard cutoff via FAA
 # Post training columns
 POST_TRAIN = ['dep_time', 'dep_delay', 'arr_time', 'arr_delay', 'air_time']
 # Already Encoded or not needed
-DROP_COLS = ['id', 'name', 'time_hour', 'sched_dep_time', 'hour', 'day_of_week', 'month']
+DROP_COLS = ['id',
+             'name',
+             'time_hour',
+             'sched_dep_time',
+             'hour',
+             'day_of_week',
+             'month',
+             'sched_arr_time',
+             'flight_freq',
+             'tailnum_freq']
 
 
 # Create the OBT

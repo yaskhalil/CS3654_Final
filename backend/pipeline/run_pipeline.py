@@ -11,7 +11,7 @@ BRONZE_PATH = "data/bronze/flights.csv"
 
 # in order of what's needed
 STEPS = [
-"backend.pipeline.silver",
+    "backend.pipeline.silver",
     "backend.pipeline.gold_star",
     "backend.pipeline.gold_obt",
     "backend.stats.normality",
