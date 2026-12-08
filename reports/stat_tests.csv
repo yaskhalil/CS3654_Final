@@ -1,0 +1,3 @@
+test,H0,H1,statistic,p_value,conclusion
+t-test,EWR mean delay = JFK mean delay,EWR mean delay != JFK mean delay,18.83,5.35e-79,reject H0
+F-test,all carriers have the same mean delay,at least one carrier is different,332.88,0.00e+00,reject H0

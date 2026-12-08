@@ -1,0 +1,4 @@
+model,alpha,r2,mae
+lasso,0.01,0.05,27.01
+ridge,100.0,0.05,27.01
+elastic_net,0.02,0.05,27.01

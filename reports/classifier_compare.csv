@@ -1,0 +1,5 @@
+model,accuracy,precision,recall,f1
+knn,0.74,0.41,0.21,0.28
+decision_tree,0.77,0.55,0.14,0.22
+naive_bayes,0.76,0.4,0.02,0.04
+lda,0.76,0.57,0.02,0.04

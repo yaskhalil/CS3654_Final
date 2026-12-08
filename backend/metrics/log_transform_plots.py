@@ -5,7 +5,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
-from backend.logger import logger
 from backend.features.transform import log_transform
 
 SILVER_PATH = "data/silver/flights_clean.csv"
@@ -28,12 +27,10 @@ def plot_hist(series, title, xlabel, path, color, xlim = None, **hist_kwargs):
     fig.tight_layout()
     fig.savefig(path, dpi = 200)
     plt.close(fig)
-    logger.info(f"Saved {path}")
 
 
 if __name__ == "__main__":
     df = pd.read_csv(SILVER_PATH)
-    logger.info(f"Silver data imported: {df.shape}")
     df_log = log_transform(df)
 
     sns.set_theme(style = "white")

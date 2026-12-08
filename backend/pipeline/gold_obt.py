@@ -7,7 +7,6 @@ target called is_delayed.
 import pandas as pd
 import os
 
-from backend.logger import logger
 from backend.features.transform import encode_time, log_transform, encode_categoricals
 
 # Set variables
@@ -41,7 +40,7 @@ def build_obt(df):
     df = log_transform(df, cols=['distance'], signed_cols=[])  # signed cols used in normality and plots
     df, _ = encode_categoricals(df)
     df = df.drop(columns = POST_TRAIN + DROP_COLS)
-    logger.info(f"OBT shape: {df.shape}, model delay rate: {df['is_delayed'].mean():.2f}")
+    print(f"OBT shape: {df.shape}, model delay rate: {df['is_delayed'].mean():.2f}")
     return df
 
 
@@ -56,12 +55,11 @@ def check_obt(df):
 
 if __name__ == '__main__':
     df_silver = pd.read_csv(SILVER_PATH)
-    logger.info(f"Silver uploaded for OBT")
     obt = build_obt(df_silver)
     check_obt(obt)
     os.makedirs(os.path.dirname(OBT_PATH), exist_ok=True)
     obt.to_csv(OBT_PATH, index=False)
-    logger.info(f"OBT saved to {OBT_PATH}")
+    print(f"OBT saved to {OBT_PATH}")
 
 
 

@@ -2,15 +2,20 @@
 """
 Cleaning Basics include:
 - duplicate drops
+- missing values: null dep/arr times, delays or air time are cancelled/diverted
+  flights so we drop them instead of filling
+- negative values for distance and air time + bad HHMM times
+- types: HHMM cols back to int (only floats because of the nulls)
 - unneeded time cols
-- negative values for distance and air time
 """
 import os
 import pandas as pd
-from backend.logger import logger
 
 BRONZE_PATH = "data/bronze/flights.csv"
 SILVER_PATH = "data/silver/flights_clean.csv"
+DROPS_PATH = "reports/silver_drops.csv"
+HEAD_PATH = "reports/silver_head.csv"
+DESCRIBE_PATH = "reports/silver_describe.csv"
 
 DELETE_TIME_COLS = ['year', 'month', 'day', 'hour', 'minute']     # already in time_hour
 REQUIRED_COLS = ['dep_time', 'dep_delay', 'arr_time', 'arr_delay', 'air_time']  # null = cancelled/diverted
@@ -22,16 +27,18 @@ def valid_hhmm(s):
 
 
 def clean(df):
+    # keep track of how many rows each step drops
+    drops = {}
 
     # Delete duplicates
     n = len(df)
     df = df.drop_duplicates(subset = "id")
-    logger.info(f"Duplicate ids dropped: {n - len(df)}")
+    drops["duplicates"] = n - len(df)
 
     # Delete canceled flights and reset n
     n = len(df)
     df = df.dropna(subset = REQUIRED_COLS)
-    logger.info(f"Cancelled rows dropped: {n - len(df)}")
+    drops["missing (cancelled)"] = n - len(df)
 
     # Reset n and remove invalid (negatives)
     n = len(df)
@@ -39,17 +46,21 @@ def clean(df):
     for col in HHMM_COLS:
         valid &= valid_hhmm(df[col])
     df = df[valid]
-    logger.info(f"Invalid rows dropped: {n - len(df)}")
+    drops["invalid values"] = n - len(df)
 
     # delete time cols
     df = df.drop(columns = DELETE_TIME_COLS)
     df[HHMM_COLS] = df[HHMM_COLS].astype(int)       # floats only because of the dropped nulls
-    logger.info(f"Rows out: {len(df)}")
-    return df.reset_index(drop = True)
+    return df.reset_index(drop = True), drops
 
 
 if __name__ == "__main__":
-    df = clean(pd.read_csv(BRONZE_PATH))
+    df, drops = clean(pd.read_csv(BRONZE_PATH))
     os.makedirs(os.path.dirname(SILVER_PATH), exist_ok = True)
     df.to_csv(SILVER_PATH, index = False)
-    logger.info("Silver layer created successfully.")
+
+    # save drops, head and stats so dashboard can show the cleaned data
+    pd.Series(drops, name = "rows_dropped").to_csv(DROPS_PATH)
+    df.head(10).to_csv(HEAD_PATH, index = False)
+    df.describe().round(2).to_csv(DESCRIBE_PATH)
+    print(f"Silver saved: {df.shape}, dropped: {drops}")

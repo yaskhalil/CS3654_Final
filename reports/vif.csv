@@ -1,0 +1,9 @@
+,vif
+hour_sin,1.07
+hour_cos,1.07
+dest_freq,1.01
+distance,1.01
+day_of_week_sin,1.0
+month_cos,1.0
+month_sin,1.0
+day_of_week_cos,1.0

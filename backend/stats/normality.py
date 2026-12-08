@@ -12,7 +12,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from scipy import stats
-from backend.logger import logger
 from backend.features.transform import log_transform, LOG_COLS, SIGNED_LOG_COLS
 
 SILVER_PATH = "data/silver/flights_clean.csv"
@@ -39,7 +38,6 @@ def check_column(x):
 def run_normality(df, stage, cols=COLS):
     """One row of results per column."""
     rows = [{"column": col, "stage": stage, **check_column(df[col])} for col in cols]
-    logger.info(f"Normality checks done ({stage})")
     return pd.DataFrame(rows)
 
 
@@ -52,7 +50,7 @@ def plot_qq(df, cols, titles, path):
         ax.scatter(theory[::step], observed[::step], s=8, color=COLOR, alpha=0.6)
         ends = np.array([theory.min(), theory.max()])
         ax.plot(ends, slope * ends + intercept, color="black", lw=1.2)
-        ax.set_title(f"{col}: {title}\nQ-Q r = {r:.3f}", loc="left", fontsize=15, fontweight="bold")
+        ax.set_title(f"{col}: {title}\nQ-Q r = {r:.2f}", loc="left", fontsize=15, fontweight="bold")
         ax.set_xlabel("Theoretical normal quantiles", fontsize=12)
         ax.set_ylabel("Observed (after log)", fontsize=12)
         ax.spines[["top", "right"]].set_visible(False)
@@ -60,7 +58,6 @@ def plot_qq(df, cols, titles, path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     fig.savefig(path, dpi=200)
     plt.close(fig)
-    logger.info(f"Saved {path}")
 
 # KS
 def plot_ks(df, cols, path):
@@ -77,26 +74,23 @@ def plot_ks(df, cols, path):
 
         ax.plot(z, observed, color=COLOR, label="Observed")
         ax.plot(z, normal, "k--", label="Normal")
-        ax.set_title(f"{col}: KS D = {D:.3f}", loc="left", fontweight="bold")
+        ax.set_title(f"{col}: KS D = {D:.2f}", loc="left", fontweight="bold")
         ax.set_xlabel("Standardized value")
         ax.set_ylabel("Share of flights at or below")
         ax.legend()
     fig.tight_layout()
     fig.savefig(path, dpi=200)
     plt.close(fig)
-    logger.info(f"Saved {path}")
 
 
 if __name__ == "__main__":
     df = pd.read_csv(SILVER_PATH)
-    logger.info(f"Silver data imported: {df.shape}")
     df_log = log_transform(df)
 
     results = pd.concat([run_normality(df, "raw"), run_normality(df_log, "log")], ignore_index=True)
     os.makedirs(os.path.dirname(RESULTS_PATH), exist_ok=True)
-    results.to_csv(RESULTS_PATH, index=False)
-    logger.info(f"Saved {RESULTS_PATH}")
+    results.round(2).to_csv(RESULTS_PATH, index=False)
 
     plot_qq(df_log, ["air_time", "arr_delay"], ["much closer to normal", "two humps"], FIG_PATH)
     plot_ks(df_log, ["air_time", "arr_delay"], KS_FIG_PATH)
-    print(results.round(3).to_string(index=False))
+    print(results.round(2).to_string(index=False))

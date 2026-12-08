@@ -5,7 +5,6 @@ questions. we build each node and ensure our fact table is clean.
 """
 import os
 import pandas as pd
-from backend.logger import logger
 
 SILVER_PATH = "data/silver/flights_clean.csv"
 STAR_DIR = "data/gold/star/"
@@ -61,8 +60,6 @@ def build_star(df):
         'dim_date': build_dim_date(df),
         'fact_flights': build_fact_flights(df),
     }
-    for name, table in tables.items():
-        logger.info(f"{name}: {table.shape}")
     return tables
 
 
@@ -75,7 +72,6 @@ def write_star(tables, out_dir = STAR_DIR):
 
 if __name__ == "__main__":
     df_silver = pd.read_csv(SILVER_PATH)
-    logger.info(f"Silver data imported: {df_silver.shape}")
     tables = build_star(df_silver)
     write_star(tables)
-    logger.info("Gold star schema created successfully.")
+    print("Gold star schema created successfully.")
