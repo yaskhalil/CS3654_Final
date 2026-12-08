@@ -55,7 +55,3 @@ if __name__ == '__main__':
     os.makedirs(os.path.dirname(OBT_PATH), exist_ok=True)
     obt.to_csv(OBT_PATH, index=False)
     print(f"OBT saved to {OBT_PATH}")
-
-
-
-

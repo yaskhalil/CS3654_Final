@@ -169,4 +169,3 @@ if __name__ == "__main__":
     fig.suptitle("When flights run late")
     save(fig, "story_subplots.png")
 
-    print(f"saved to {FIG_DIR}")

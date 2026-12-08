@@ -40,7 +40,14 @@
 - [x] every graph has title, axis labels, legend, grid
 - [ ] write an observation for each graph (report)
 
-### Dashboard (1B), old version below
+### Dashboard (1B)
+- [x] rebuilt as one bare-bones frontend/app.py (old 6 files removed)
+- [x] month RangeSlider slices data, dependent plots update
+- [x] every Phase 2 item has a control: features, cleaning/split, similarity/ACF, tests/regression, PCA/outliers, classification, clustering, static figures
+- [x] all required dbc/dcc/html components used, numbers at 2 decimals
+- [ ] Dockerfile + deploy to GCP
+
+### Old dashboard (replaced)
 - [x] make dashboard with tabs
 - [x] make carrier, origin, delay filters
 - [x] make delay histogram + carrier bar chart

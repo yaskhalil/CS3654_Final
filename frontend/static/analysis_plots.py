@@ -60,14 +60,6 @@ if __name__ == "__main__":
     ax.legend()
     save(fig, "regression_fit.png")
 
-    # vif
-    fig, ax = plt.subplots(figsize=(9, 4.5))
-    bars = ax.barh(read("vif.csv").index, read("vif.csv")["vif"], label="VIF")
-    ax.bar_label(bars, fmt="%.2f", padding=3)
-    ax.set(title="VIF (under 5 is fine)", xlabel="VIF", ylabel="feature")
-    ax.legend()
-    save(fig, "vif.png")
-
     # pca scree
     pca = read("pca_report.csv")
     fig, ax = plt.subplots(figsize=(9, 4.5))
@@ -86,11 +78,13 @@ if __name__ == "__main__":
     ax.set(title="arr_delay before vs after IQR", xlabel="statistic", ylabel="minutes")
     save(fig, "outliers_before_after.png")
 
-    # silhouette
-    fig, ax = plt.subplots(figsize=(8, 4.5))
-    read("cluster_scores.csv").plot(ax=ax, marker="o")
-    ax.set(title="Silhouette score by k", xlabel="k", ylabel="silhouette")
-    save(fig, "cluster_silhouette.png")
+    # cluster scatter
+    cl = pd.read_csv("data/gold/clusters/flights_clusters.csv")
+    fig, ax = plt.subplots(figsize=(8, 6))
+    sns.scatterplot(data=cl, x="PC1", y="PC2", hue="kmeans", s=8, ax=ax)
+    ax.set(title="k-means clusters (k = 2) on PC1 vs PC2", xlabel="PC1", ylabel="PC2")
+    ax.legend(title="cluster")
+    save(fig, "cluster_scatter.png")
 
     # classifier compare
     fig, ax = plt.subplots(figsize=(11, 4.5))
@@ -117,4 +111,3 @@ if __name__ == "__main__":
         ax.set(title=model, xlabel="predicted", ylabel="actual")
     save(fig, "confusion_matrices.png")
 
-    print(f"saved to {FIG_DIR}")
