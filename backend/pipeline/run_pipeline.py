@@ -1,13 +1,10 @@
 # python3 -m backend.pipeline.run_pipeline
-"""
-Runs entirety of backend (bronze not included, run it once to download)
-"""
+"""run everything (not bronze)"""
 import runpy
 
-# in order of what's needed
+# steps
 STEPS = [
     "backend.pipeline.silver",
-    "backend.pipeline.gold_star",
     "backend.pipeline.gold_obt",
     "backend.pipeline.random_bias",
     "backend.stats.normality",
@@ -22,6 +19,9 @@ STEPS = [
     "backend.models.clustering.cluster",
     "backend.models.classification.classify",
     "backend.models.evaluation.evaluate",
+    "frontend.static.eda_plots",
+    "frontend.static.analysis_plots",
+    "frontend.static.pretty_tables",
 ]
 
 if __name__ == "__main__":

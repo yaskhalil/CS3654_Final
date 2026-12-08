@@ -6,9 +6,8 @@ pandas
 numpy
 scipy
 scikit-learn
-statsmodels
-pyarrow
-PyYAML
-joblib
-pytest
+matplotlib
 seaborn
+joblib
+kagglehub
+prettytable

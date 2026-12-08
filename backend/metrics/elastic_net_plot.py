@@ -3,7 +3,7 @@ import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
 
-# Top 10 features by size of effect
+# top 10
 coefs = pd.read_csv("reports/elastic_net_coefs.csv", index_col=0)["coef"]
 top = coefs[coefs.abs().nlargest(10).index].sort_values()
 

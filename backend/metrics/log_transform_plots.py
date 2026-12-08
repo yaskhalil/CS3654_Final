@@ -1,4 +1,5 @@
 # python3 -m backend.metrics.log_transform_plots
+"""before and after log"""
 import os
 import matplotlib
 matplotlib.use("Agg")
@@ -15,12 +16,14 @@ BEFORE_COLOR = "#6E6E6E"
 AFTER_COLOR = "#E4572E"
 
 
+# histogram
 def plot_hist(series, title, xlabel, path, color, xlim = None, **hist_kwargs):
     fig, ax = plt.subplots(figsize = (7, 4.5))
     sns.histplot(series, kde = True, color = color, edgecolor = "white", linewidth = 0.3, ax = ax, **hist_kwargs)
     ax.set_title(f"{title}   (skew {series.skew():.2f})", loc = "left", fontsize = 13, fontweight = "bold")
     ax.set_xlabel(xlabel)
     ax.set_ylabel("Flights")
+    ax.grid(True, alpha = 0.4)
     if xlim:
         ax.set_xlim(*xlim)
     sns.despine()

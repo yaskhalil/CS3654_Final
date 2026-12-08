@@ -1,23 +1,18 @@
-"""
-This file will create the One-Big-Table for our machine learning
-models. We will drop any columns that will be encoded and create a
-target called is_delayed.
-"""
 # python3 -m backend.pipeline.gold_obt
+"""big table for models"""
 import pandas as pd
 import os
 
 from backend.features.transform import encode_time, log_transform, encode_categoricals
 
-# Set variables
+# paths
 SILVER_PATH = "data/silver/flights_clean.csv"
 OBT_PATH = "data/gold/obt/flights_obt.csv"
-DELAY_THRESHOLD = 15  # use 15 min as that's the standard cutoff via FAA
+DELAY_THRESHOLD = 15  # 15 min = late
 
-# Column dropping
-# Post training columns
+# cheating cols
 POST_TRAIN = ['dep_time', 'dep_delay', 'arr_time', 'arr_delay', 'air_time']
-# Already Encoded or not needed
+# dont need
 DROP_COLS = ['id',
              'name',
              'time_hour',
@@ -30,25 +25,25 @@ DROP_COLS = ['id',
              'tailnum_freq']
 
 
-# Create the OBT
+# build
 def build_obt(df):
     df = df.copy()
-    # Create target then drop cols
+    # target
     df['is_delayed'] = (df['arr_delay'] > DELAY_THRESHOLD).astype(int)
 
     df = encode_time(df)
-    df = log_transform(df, cols=['distance'], signed_cols=[])  # signed cols used in normality and plots
-    df, _ = encode_categoricals(df)
+    df = log_transform(df, cols=['distance'], signed_cols=[])
+    df = encode_categoricals(df)
     df = df.drop(columns = POST_TRAIN + DROP_COLS)
     print(f"OBT shape: {df.shape}, model delay rate: {df['is_delayed'].mean():.2f}")
     return df
 
 
 def check_obt(df):
-    # null values check
+    # no nulls
     assert df.isnull().sum().sum() == 0
 
-    # removed any cols that could overfit model & unneeded is dropped
+    # no cheating cols
     assert not set(POST_TRAIN) & set(df.columns)
     assert not set(DROP_COLS) & set(df.columns)
 
