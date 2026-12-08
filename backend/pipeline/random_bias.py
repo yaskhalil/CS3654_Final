@@ -1,14 +1,12 @@
 # python3 -m backend.pipeline.random_bias
 """
-Sampling, shuffling and train/test split for the classifiers.
+split data for models
 
-Possible sources of bias:
-- only NYC airports (EWR, JFK, LGA) in 2013 so results may not generalize to other airports/years
-- cancelled flights were dropped in silver which are probably the worst delays (survivorship)
-- classes are unbalanced (~24% delayed) so we stratify to keep that rate in train and test
-- big carriers (UA, B6, EV) have way more flights so they dominate the sample
-
-Fix: random sample + shuffle + stratified split with a set seed so its repeatable
+bias:
+- only nyc 2013
+- cancelled flights gone
+- way more on time than late
+- big airlines show up more
 """
 import os
 import pandas as pd
@@ -19,26 +17,27 @@ TRAIN_PATH = "data/gold/split/train.csv"
 TEST_PATH = "data/gold/split/test.csv"
 CHECK_PATH = "reports/split_check.csv"
 
-SAMPLE = 20000   # KNN is to slow on all 327k rows
+SAMPLE = 20000   # knn slow
 SEED = 42
 
 if __name__ == "__main__":
     df = pd.read_csv(OBT_PATH)
 
-    # random sample, df.sample also shuffles the rows
+    # grab random rows
     sample = df.sample(SAMPLE, random_state=SEED)
 
-    # stratify keeps same delayed % in both
+    # split
     train, test = train_test_split(sample,
                                    test_size=0.2,
                                    stratify=sample["is_delayed"],
                                    random_state=SEED)
 
-    # check if the split is biased, delay rate should be the same in all 3
+    # check late %
     check = pd.Series({"full": df["is_delayed"].mean(),
                        "train": train["is_delayed"].mean(),
                        "test": test["is_delayed"].mean()}, name="delay_rate").round(2)
 
+    # save
     os.makedirs(os.path.dirname(TRAIN_PATH), exist_ok=True)
     train.to_csv(TRAIN_PATH, index=False)
     test.to_csv(TEST_PATH, index=False)

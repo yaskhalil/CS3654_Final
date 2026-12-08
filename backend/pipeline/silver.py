@@ -1,13 +1,5 @@
 # python3 -m backend.pipeline.silver
-"""
-Cleaning Basics include:
-- duplicate drops
-- missing values: null dep/arr times, delays or air time are cancelled/diverted
-  flights so we drop them instead of filling
-- negative values for distance and air time + bad HHMM times
-- types: HHMM cols back to int (only floats because of the nulls)
-- unneeded time cols
-"""
+"""clean the data (nulls = cancelled flights so drop them)"""
 import os
 import pandas as pd
 
@@ -17,8 +9,8 @@ DROPS_PATH = "reports/silver_drops.csv"
 HEAD_PATH = "reports/silver_head.csv"
 DESCRIBE_PATH = "reports/silver_describe.csv"
 
-DELETE_TIME_COLS = ['year', 'month', 'day', 'hour', 'minute']     # already in time_hour
-REQUIRED_COLS = ['dep_time', 'dep_delay', 'arr_time', 'arr_delay', 'air_time']  # null = cancelled/diverted
+DELETE_TIME_COLS = ['year', 'month', 'day', 'hour', 'minute']     # dont need
+REQUIRED_COLS = ['dep_time', 'dep_delay', 'arr_time', 'arr_delay', 'air_time']  # null = cancelled
 HHMM_COLS = ['dep_time', 'sched_dep_time', 'arr_time', 'sched_arr_time']
 
 
@@ -27,20 +19,20 @@ def valid_hhmm(s):
 
 
 def clean(df):
-    # keep track of how many rows each step drops
+    # count drops
     drops = {}
 
-    # Delete duplicates
+    # dupes
     n = len(df)
     df = df.drop_duplicates(subset = "id")
     drops["duplicates"] = n - len(df)
 
-    # Delete canceled flights and reset n
+    # cancelled
     n = len(df)
     df = df.dropna(subset = REQUIRED_COLS)
     drops["missing (cancelled)"] = n - len(df)
 
-    # Reset n and remove invalid (negatives)
+    # bad values
     n = len(df)
     valid = (df["distance"] > 0) & (df["air_time"] > 0)
     for col in HHMM_COLS:
@@ -48,9 +40,9 @@ def clean(df):
     df = df[valid]
     drops["invalid values"] = n - len(df)
 
-    # delete time cols
+    # drop cols
     df = df.drop(columns = DELETE_TIME_COLS)
-    df[HHMM_COLS] = df[HHMM_COLS].astype(int)       # floats only because of the dropped nulls
+    df[HHMM_COLS] = df[HHMM_COLS].astype(int)  # fix type
     return df.reset_index(drop = True), drops
 
 
@@ -59,7 +51,7 @@ if __name__ == "__main__":
     os.makedirs(os.path.dirname(SILVER_PATH), exist_ok = True)
     df.to_csv(SILVER_PATH, index = False)
 
-    # save drops, head and stats so dashboard can show the cleaned data
+    # save
     pd.Series(drops, name = "rows_dropped").to_csv(DROPS_PATH)
     df.head(10).to_csv(HEAD_PATH, index = False)
     df.describe().round(2).to_csv(DESCRIBE_PATH)

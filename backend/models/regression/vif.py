@@ -1,11 +1,5 @@
 # python3 -m backend.models.regression.vif
-"""
-VIF checks multicollinearity: VIF = 1 / (1 - R2)
-R2 = how well the other features predict this one
-1 = no overlap, over 5 = some, over 10 = a problem
-only numeric features, one hot cols always add to 1 so their VIF is infinite
-(thats why lasso zeroed one carrier and one origin)
-"""
+"""vif (over 10 = bad)"""
 import pandas as pd
 from sklearn.linear_model import LinearRegression
 from backend.pipeline.gold_obt import build_obt
@@ -21,11 +15,12 @@ if __name__ == "__main__":
 
     vif = {}
     for col in COLS:
-        # predict this col from all the others
+        # vif
         others = X.drop(columns=col)
         r2 = LinearRegression().fit(others, X[col]).score(others, X[col])
         vif[col] = 1 / (1 - r2)
 
+    # save
     vif = pd.Series(vif, name="vif").sort_values(ascending=False).round(2)
     vif.to_csv(VIF_PATH)
     print(vif)

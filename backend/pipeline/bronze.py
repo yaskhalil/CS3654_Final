@@ -1,13 +1,10 @@
 # python3 -m backend.pipeline.bronze
-"""
-This file will handle the download of Flights dataset from kaggle.
-Then save it to the bronze layer of the data folder.
-"""
+"""get the data"""
 from pathlib import Path
 import pandas as pd
 import kagglehub
 
-# Download latest version (returns the folder the dataset was downloaded to)
+# download
 path = kagglehub.dataset_download("mahoora00135/flights")
 
 print("Dataset status: ", path)
